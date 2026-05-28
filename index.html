@@ -1,0 +1,1245 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+    <title>GB King - شطرنج الملك</title>
+    
+    <!-- Google AdSense -->
+    <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-4525759274049566"
+     crossorigin="anonymous"></script>
+    
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            background: linear-gradient(135deg, #1a1a2e 0%, #16213e 50%, #0f3460 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            padding: 10px;
+            flex-direction: column;
+        }
+
+        .game-container {
+            background: rgba(255, 255, 255, 0.05);
+            backdrop-filter: blur(10px);
+            border-radius: 20px;
+            padding: 20px;
+            box-shadow: 0 8px 32px 0 rgba(31, 38, 135, 0.37);
+            border: 1px solid rgba(255, 255, 255, 0.18);
+            max-width: 500px;
+            width: 100%;
+        }
+
+        .game-header {
+            text-align: center;
+            margin-bottom: 10px;
+        }
+
+        .game-title {
+            font-size: 2.5em;
+            font-weight: bold;
+            background: linear-gradient(45deg, #FFD700, #FFA500);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+            margin-bottom: 5px;
+        }
+
+        .game-subtitle {
+            color: #aaa;
+            font-size: 0.9em;
+        }
+
+        /* مساحة الإعلان العلوي */
+        .ad-container-top {
+            width: 100%;
+            max-width: 500px;
+            min-height: 50px;
+            margin-bottom: 10px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            background: rgba(0,0,0,0.2);
+            border-radius: 10px;
+        }
+
+        .status-bar {
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 10px;
+            padding: 12px 15px;
+            margin-bottom: 15px;
+            text-align: center;
+            color: #FFD700;
+            font-weight: bold;
+            font-size: 1.2em;
+            min-height: 45px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .board {
+            display: grid;
+            grid-template-columns: repeat(8, 1fr);
+            grid-template-rows: repeat(8, 1fr);
+            aspect-ratio: 1;
+            border: 3px solid #FFD700;
+            border-radius: 8px;
+            overflow: hidden;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.5);
+            margin-bottom: 15px;
+        }
+
+        .square {
+            aspect-ratio: 1;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: min(8vw, 45px);
+            cursor: pointer;
+            transition: all 0.2s ease;
+            position: relative;
+            user-select: none;
+        }
+
+        .square.light {
+            background-color: #f0d9b5;
+        }
+
+        .square.dark {
+            background-color: #b58863;
+        }
+
+        .square.selected {
+            box-shadow: inset 0 0 0 4px #FFD700, inset 0 0 15px rgba(255, 215, 0, 0.5);
+            z-index: 2;
+        }
+
+        .square.possible-move::after {
+            content: '';
+            position: absolute;
+            width: 30%;
+            height: 30%;
+            background: rgba(0, 0, 0, 0.3);
+            border-radius: 50%;
+            pointer-events: none;
+        }
+
+        .square.possible-capture {
+            box-shadow: inset 0 0 0 4px rgba(255, 0, 0, 0.6);
+        }
+
+        .square.last-move {
+            background-color: rgba(255, 255, 0, 0.4) !important;
+        }
+
+        .piece {
+            text-shadow: 1px 1px 2px rgba(0,0,0,0.3);
+            pointer-events: none;
+            transition: transform 0.1s ease;
+        }
+
+        .controls {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+            justify-content: center;
+            margin-bottom: 15px;
+        }
+
+        .btn {
+            padding: 12px 20px;
+            border: none;
+            border-radius: 25px;
+            font-size: 1em;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            flex: 1;
+            min-width: 100px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .btn-new {
+            background: linear-gradient(45deg, #FF6B6B, #ee5a24);
+            color: white;
+        }
+
+        .btn-undo {
+            background: linear-gradient(45deg, #4ecdc4, #44bd32);
+            color: white;
+        }
+
+        .btn-flip {
+            background: linear-gradient(45deg, #a55eea, #8854d0);
+            color: white;
+        }
+
+        .btn-premium {
+            background: linear-gradient(45deg, #FFD700, #FFA500);
+            color: #1a1a2e;
+            font-size: 0.8em;
+            padding: 8px 15px;
+        }
+
+        .btn:active {
+            transform: scale(0.95);
+        }
+
+        .score-panel {
+            display: flex;
+            justify-content: space-around;
+            margin-top: 15px;
+            color: #fff;
+            font-size: 0.9em;
+        }
+
+        .score-item {
+            text-align: center;
+            background: rgba(255,255,255,0.1);
+            padding: 10px;
+            border-radius: 10px;
+            flex: 1;
+            margin: 0 5px;
+        }
+
+        .score-label {
+            color: #aaa;
+            font-size: 0.8em;
+        }
+
+        .score-value {
+            color: #FFD700;
+            font-weight: bold;
+            font-size: 1.2em;
+        }
+
+        /* مساحة الإعلان السفلي */
+        .ad-container-bottom {
+            width: 100%;
+            max-width: 500px;
+            min-height: 50px;
+            margin-top: 10px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            background: rgba(0,0,0,0.2);
+            border-radius: 10px;
+        }
+
+        /* نافذة الترقية */
+        .modal {
+            display: none;
+            position: fixed;
+            z-index: 1000;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0,0,0,0.7);
+            justify-content: center;
+            align-items: center;
+        }
+
+        .modal-content {
+            background: #16213e;
+            border-radius: 20px;
+            padding: 20px;
+            text-align: center;
+            border: 2px solid #FFD700;
+        }
+
+        .modal-content h3 {
+            color: #FFD700;
+            margin-bottom: 15px;
+        }
+
+        .promo-pieces {
+            display: flex;
+            gap: 10px;
+            justify-content: center;
+        }
+
+        .promo-piece {
+            font-size: 40px;
+            cursor: pointer;
+            padding: 10px;
+            border-radius: 10px;
+            background: rgba(255,255,255,0.1);
+            transition: all 0.3s;
+        }
+
+        .promo-piece:hover {
+            background: rgba(255,215,0,0.3);
+        }
+
+        /* نافذة الشراء */
+        .premium-modal {
+            display: none;
+            position: fixed;
+            z-index: 1001;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0,0,0,0.8);
+            justify-content: center;
+            align-items: center;
+        }
+
+        .premium-content {
+            background: linear-gradient(135deg, #1a1a2e, #16213e);
+            border-radius: 20px;
+            padding: 25px;
+            text-align: center;
+            border: 3px solid #FFD700;
+            max-width: 350px;
+            width: 90%;
+        }
+
+        .premium-content h2 {
+            color: #FFD700;
+            margin-bottom: 15px;
+        }
+
+        .premium-content p {
+            color: #ccc;
+            margin-bottom: 20px;
+            line-height: 1.6;
+        }
+
+        .premium-content ul {
+            color: #ccc;
+            text-align: right;
+            margin: 15px 0;
+            line-height: 2;
+            list-style: none;
+            padding: 0;
+        }
+
+        .price-tag {
+            font-size: 2em;
+            color: #FFD700;
+            margin: 15px 0;
+            font-weight: bold;
+        }
+
+        .buy-btn {
+            background: linear-gradient(45deg, #FFD700, #FFA500);
+            color: #1a1a2e;
+            border: none;
+            padding: 15px 30px;
+            border-radius: 25px;
+            font-size: 1.2em;
+            font-weight: bold;
+            cursor: pointer;
+            margin: 5px;
+            transition: all 0.3s;
+        }
+
+        .buy-btn:hover {
+            transform: scale(1.05);
+        }
+
+        .close-btn {
+            background: transparent;
+            color: #fff;
+            border: 1px solid #fff;
+            padding: 10px 20px;
+            border-radius: 25px;
+            cursor: pointer;
+            margin: 5px;
+        }
+
+        .footer-info {
+            text-align: center;
+            color: #666;
+            font-size: 0.7em;
+            margin-top: 5px;
+        }
+
+        @media (max-width: 400px) {
+            .game-title {
+                font-size: 1.8em;
+            }
+            .btn {
+                padding: 10px 15px;
+                font-size: 0.85em;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- إعلان علوي AdSense -->
+    <div class="ad-container-top">
+        <ins class="adsbygoogle"
+             style="display:inline-block;width:320px;height:50px"
+             data-ad-client="ca-pub-4525759274049566"
+             data-ad-slot="1234567890"
+             data-ad-format="auto"
+             data-full-width-responsive="true"></ins>
+    </div>
+
+    <div class="game-container">
+        <div class="game-header">
+            <h1 class="game-title">♔ GB King ♚</h1>
+            <p class="game-subtitle">الشطرنج الملكي</p>
+        </div>
+
+        <div class="status-bar" id="status">
+            دور الأبيض
+        </div>
+
+        <div class="board" id="board"></div>
+
+        <div class="controls">
+            <button class="btn btn-new" onclick="newGame()">🔄 جديد</button>
+            <button class="btn btn-undo" onclick="undoMove()">↩️ تراجع</button>
+            <button class="btn btn-flip" onclick="flipBoard()">🔃 قلب</button>
+        </div>
+        
+        <div style="text-align: center; margin-top: 10px;">
+            <button class="btn btn-premium" onclick="showPremiumOffer()">
+                👑 إزالة الإعلانات
+            </button>
+        </div>
+
+        <div class="score-panel">
+            <div class="score-item">
+                <div class="score-label">الأبيض</div>
+                <div class="score-value" id="whiteScore">0</div>
+            </div>
+            <div class="score-item">
+                <div class="score-label">الأسود</div>
+                <div class="score-value" id="blackScore">0</div>
+            </div>
+            <div class="score-item">
+                <div class="score-label">النقلات</div>
+                <div class="score-value" id="moveCount">0</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- إعلان سفلي AdSense -->
+    <div class="ad-container-bottom">
+        <ins class="adsbygoogle"
+             style="display:inline-block;width:320px;height:50px"
+             data-ad-client="ca-pub-4525759274049566"
+             data-ad-slot="0987654321"
+             data-ad-format="auto"
+             data-full-width-responsive="true"></ins>
+    </div>
+
+    <div class="footer-info">
+        GB King © 2024 - جميع الحقوق محفوظة
+    </div>
+
+    <!-- نافذة الترقية -->
+    <div class="modal" id="promotionModal">
+        <div class="modal-content">
+            <h3>اختر ترقية البيدق</h3>
+            <div class="promo-pieces" id="promoPieces"></div>
+        </div>
+    </div>
+
+    <!-- نافذة الشراء المميز -->
+    <div class="premium-modal" id="premiumModal">
+        <div class="premium-content">
+            <h2>👑 GB King Premium</h2>
+            <p>استمتع بتجربة شطرنج خالية من الإعلانات مع مميزات حصرية:</p>
+            <ul>
+                <li>🚫 إزالة جميع الإعلانات</li>
+                <li>🎨 ألوان لوحة مخصصة</li>
+                <li>📊 تحليل النقلات</li>
+                <li>🔄 تراجع غير محدود</li>
+            </ul>
+            <div class="price-tag">$2.99</div>
+            <button class="buy-btn" onclick="processPurchase()">💳 شراء الآن</button>
+            <button class="close-btn" onclick="closePremiumModal()">❌ إغلاق</button>
+        </div>
+    </div>
+
+    <script>
+        // ============ محرك شطرنج كامل ============
+        class ChessEngine {
+            constructor() {
+                this.reset();
+            }
+
+            reset() {
+                this.board = this.createInitialBoard();
+                this.currentPlayer = 'white';
+                this.moveHistory = [];
+                this.capturedPieces = { white: [], black: [] };
+                this.selectedSquare = null;
+                this.possibleMoves = [];
+                this.gameOver = false;
+                this.winner = null;
+                this.lastMove = null;
+                this.flipped = false;
+                this.whiteScore = 0;
+                this.blackScore = 0;
+                this.isPremium = localStorage.getItem('gbking_premium') === 'true';
+                this.moveCount = 0;
+                this.pendingPromotion = null;
+            }
+
+            createInitialBoard() {
+                const board = Array(8).fill(null).map(() => Array(8).fill(null));
+                
+                board[0] = [
+                    {type: 'rook', color: 'black'}, {type: 'knight', color: 'black'},
+                    {type: 'bishop', color: 'black'}, {type: 'queen', color: 'black'},
+                    {type: 'king', color: 'black'}, {type: 'bishop', color: 'black'},
+                    {type: 'knight', color: 'black'}, {type: 'rook', color: 'black'}
+                ];
+                board[1] = Array(8).fill(null).map(() => ({type: 'pawn', color: 'black'}));
+
+                board[6] = Array(8).fill(null).map(() => ({type: 'pawn', color: 'white'}));
+                board[7] = [
+                    {type: 'rook', color: 'white'}, {type: 'knight', color: 'white'},
+                    {type: 'bishop', color: 'white'}, {type: 'queen', color: 'white'},
+                    {type: 'king', color: 'white'}, {type: 'bishop', color: 'white'},
+                    {type: 'knight', color: 'white'}, {type: 'rook', color: 'white'}
+                ];
+
+                return board;
+            }
+
+            getPiece(row, col) {
+                if (row < 0 || row >= 8 || col < 0 || col >= 8) return undefined;
+                return this.board[row][col];
+            }
+
+            isWithinBoard(row, col) {
+                return row >= 0 && row < 8 && col >= 0 && col < 8;
+            }
+
+            getPieceSymbol(piece) {
+                if (!piece) return '';
+                const symbols = {
+                    king: { white: '♔', black: '♚' },
+                    queen: { white: '♕', black: '♛' },
+                    rook: { white: '♖', black: '♜' },
+                    bishop: { white: '♗', black: '♝' },
+                    knight: { white: '♘', black: '♞' },
+                    pawn: { white: '♙', black: '♟' }
+                };
+                return symbols[piece.type][piece.color];
+            }
+
+            getPossibleMoves(row, col) {
+                const piece = this.getPiece(row, col);
+                if (!piece || piece.color !== this.currentPlayer) return [];
+
+                let moves = [];
+
+                switch(piece.type) {
+                    case 'pawn': moves = this.getPawnMoves(row, col, piece.color); break;
+                    case 'rook': moves = this.getRookMoves(row, col, piece.color); break;
+                    case 'knight': moves = this.getKnightMoves(row, col, piece.color); break;
+                    case 'bishop': moves = this.getBishopMoves(row, col, piece.color); break;
+                    case 'queen': moves = this.getQueenMoves(row, col, piece.color); break;
+                    case 'king': moves = this.getKingMoves(row, col, piece.color); break;
+                }
+
+                return moves.filter(move => {
+                    this.makeMoveOnBoard(move.fromRow, move.fromCol, move.toRow, move.toCol);
+                    const kingSafe = !this.isKingInCheck(piece.color);
+                    this.undoMoveOnBoard(move.fromRow, move.fromCol, move.toRow, move.toCol, move.capturedPiece);
+                    return kingSafe;
+                });
+            }
+
+            getPawnMoves(row, col, color) {
+                const moves = [];
+                const direction = color === 'white' ? -1 : 1;
+                const startRow = color === 'white' ? 6 : 1;
+                const promotionRow = color === 'white' ? 0 : 7;
+
+                const forwardRow = row + direction;
+                if (this.isWithinBoard(forwardRow, col) && !this.getPiece(forwardRow, col)) {
+                    if (forwardRow === promotionRow) {
+                        this.addPromotionMoves(moves, row, col, forwardRow, col);
+                    } else {
+                        moves.push({fromRow: row, fromCol: col, toRow: forwardRow, toCol: col});
+                    }
+
+                    if (row === startRow) {
+                        const doubleRow = row + 2 * direction;
+                        if (!this.getPiece(doubleRow, col)) {
+                            moves.push({fromRow: row, fromCol: col, toRow: doubleRow, toCol: col});
+                        }
+                    }
+                }
+
+                for (const dc of [-1, 1]) {
+                    const captureCol = col + dc;
+                    if (this.isWithinBoard(forwardRow, captureCol)) {
+                        const target = this.getPiece(forwardRow, captureCol);
+                        if (target && target.color !== color) {
+                            if (forwardRow === promotionRow) {
+                                this.addPromotionMoves(moves, row, col, forwardRow, captureCol, target);
+                            } else {
+                                moves.push({
+                                    fromRow: row, fromCol: col,
+                                    toRow: forwardRow, toCol: captureCol,
+                                    capturedPiece: target
+                                });
+                            }
+                        }
+                        
+                        if (this.lastMove) {
+                            const lastPiece = this.getPiece(this.lastMove.toRow, this.lastMove.toCol);
+                            if (lastPiece && lastPiece.type === 'pawn' && lastPiece.color !== color) {
+                                if (Math.abs(this.lastMove.toRow - this.lastMove.fromRow) === 2) {
+                                    if (this.lastMove.toRow === row && this.lastMove.toCol === captureCol) {
+                                        moves.push({
+                                            fromRow: row, fromCol: col,
+                                            toRow: forwardRow, toCol: captureCol,
+                                            capturedPiece: lastPiece,
+                                            enPassant: true
+                                        });
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+
+                return moves;
+            }
+
+            addPromotionMoves(moves, fromRow, fromCol, toRow, toCol, capturedPiece = null) {
+                const promotionPieces = ['queen', 'rook', 'bishop', 'knight'];
+                for (const promoType of promotionPieces) {
+                    moves.push({
+                        fromRow, fromCol, toRow, toCol,
+                        capturedPiece,
+                        promotion: promoType
+                    });
+                }
+            }
+
+            getRookMoves(row, col, color) {
+                const moves = [];
+                const directions = [[-1,0],[1,0],[0,-1],[0,1]];
+
+                for (const [dr, dc] of directions) {
+                    let r = row + dr, c = col + dc;
+                    while (this.isWithinBoard(r, c)) {
+                        const piece = this.getPiece(r, c);
+                        if (!piece) {
+                            moves.push({fromRow: row, fromCol: col, toRow: r, toCol: c});
+                        } else {
+                            if (piece.color !== color) {
+                                moves.push({fromRow: row, fromCol: col, toRow: r, toCol: c, capturedPiece: piece});
+                            }
+                            break;
+                        }
+                        r += dr; c += dc;
+                    }
+                }
+                return moves;
+            }
+
+            getKnightMoves(row, col, color) {
+                const moves = [];
+                const knightMoves = [[-2,-1],[-2,1],[-1,-2],[-1,2],[1,-2],[1,2],[2,-1],[2,1]];
+
+                for (const [dr, dc] of knightMoves) {
+                    const r = row + dr, c = col + dc;
+                    if (this.isWithinBoard(r, c)) {
+                        const piece = this.getPiece(r, c);
+                        if (!piece || piece.color !== color) {
+                            moves.push({
+                                fromRow: row, fromCol: col,
+                                toRow: r, toCol: c,
+                                capturedPiece: piece || null
+                            });
+                        }
+                    }
+                }
+                return moves;
+            }
+
+            getBishopMoves(row, col, color) {
+                const moves = [];
+                const directions = [[-1,-1],[-1,1],[1,-1],[1,1]];
+
+                for (const [dr, dc] of directions) {
+                    let r = row + dr, c = col + dc;
+                    while (this.isWithinBoard(r, c)) {
+                        const piece = this.getPiece(r, c);
+                        if (!piece) {
+                            moves.push({fromRow: row, fromCol: col, toRow: r, toCol: c});
+                        } else {
+                            if (piece.color !== color) {
+                                moves.push({fromRow: row, fromCol: col, toRow: r, toCol: c, capturedPiece: piece});
+                            }
+                            break;
+                        }
+                        r += dr; c += dc;
+                    }
+                }
+                return moves;
+            }
+
+            getQueenMoves(row, col, color) {
+                return [...this.getRookMoves(row, col, color), ...this.getBishopMoves(row, col, color)];
+            }
+
+            getKingMoves(row, col, color) {
+                const moves = [];
+                const kingMoves = [[-1,-1],[-1,0],[-1,1],[0,-1],[0,1],[1,-1],[1,0],[1,1]];
+
+                for (const [dr, dc] of kingMoves) {
+                    const r = row + dr, c = col + dc;
+                    if (this.isWithinBoard(r, c)) {
+                        const piece = this.getPiece(r, c);
+                        if (!piece || piece.color !== color) {
+                            moves.push({
+                                fromRow: row, fromCol: col,
+                                toRow: r, toCol: c,
+                                capturedPiece: piece || null
+                            });
+                        }
+                    }
+                }
+
+                if (!this.hasKingMoved(color)) {
+                    if (this.canCastleKingside(color)) {
+                        const backRow = color === 'white' ? 7 : 0;
+                        moves.push({
+                            fromRow: row, fromCol: col,
+                            toRow: backRow, toCol: 6,
+                            castle: 'kingside'
+                        });
+                    }
+                    if (this.canCastleQueenside(color)) {
+                        const backRow = color === 'white' ? 7 : 0;
+                        moves.push({
+                            fromRow: row, fromCol: col,
+                            toRow: backRow, toCol: 2,
+                            castle: 'queenside'
+                        });
+                    }
+                }
+
+                return moves;
+            }
+
+            hasKingMoved(color) {
+                const backRow = color === 'white' ? 7 : 0;
+                const king = this.getPiece(backRow, 4);
+                if (!king || king.type !== 'king') return true;
+
+                for (const move of this.moveHistory) {
+                    if (move.fromRow === backRow && move.fromCol === 4 && move.piece.color === color) {
+                        return true;
+                    }
+                }
+                return false;
+            }
+
+            canCastleKingside(color) {
+                const backRow = color === 'white' ? 7 : 0;
+                const rook = this.getPiece(backRow, 7);
+                if (!rook || rook.type !== 'rook') return false;
+
+                for (const move of this.moveHistory) {
+                    if (move.fromRow === backRow && move.fromCol === 7 && move.piece.color === color) {
+                        return false;
+                    }
+                }
+
+                if (this.getPiece(backRow, 5) || this.getPiece(backRow, 6)) return false;
+                if (this.isSquareAttacked(backRow, 4, color === 'white' ? 'black' : 'white')) return false;
+                if (this.isSquareAttacked(backRow, 5, color === 'white' ? 'black' : 'white')) return false;
+                if (this.isSquareAttacked(backRow, 6, color === 'white' ? 'black' : 'white')) return false;
+
+                return true;
+            }
+
+            canCastleQueenside(color) {
+                const backRow = color === 'white' ? 7 : 0;
+                const rook = this.getPiece(backRow, 0);
+                if (!rook || rook.type !== 'rook') return false;
+
+                for (const move of this.moveHistory) {
+                    if (move.fromRow === backRow && move.fromCol === 0 && move.piece.color === color) {
+                        return false;
+                    }
+                }
+
+                if (this.getPiece(backRow, 1) || this.getPiece(backRow, 2) || this.getPiece(backRow, 3)) return false;
+                if (this.isSquareAttacked(backRow, 4, color === 'white' ? 'black' : 'white')) return false;
+                if (this.isSquareAttacked(backRow, 3, color === 'white' ? 'black' : 'white')) return false;
+                if (this.isSquareAttacked(backRow, 2, color === 'white' ? 'black' : 'white')) return false;
+
+                return true;
+            }
+
+            isSquareAttacked(row, col, attackerColor) {
+                for (let r = 0; r < 8; r++) {
+                    for (let c = 0; c < 8; c++) {
+                        const piece = this.getPiece(r, c);
+                        if (piece && piece.color === attackerColor) {
+                            const moves = this.getRawMoves(r, c, piece);
+                            for (const move of moves) {
+                                if (move.toRow === row && move.toCol === col) return true;
+                            }
+                        }
+                    }
+                }
+                return false;
+            }
+
+            getRawMoves(row, col, piece) {
+                switch(piece.type) {
+                    case 'pawn': return this.getRawPawnAttacks(row, col, piece.color);
+                    case 'rook': return this.getRookMoves(row, col, piece.color);
+                    case 'knight': return this.getKnightMoves(row, col, piece.color);
+                    case 'bishop': return this.getBishopMoves(row, col, piece.color);
+                    case 'queen': return this.getQueenMoves(row, col, piece.color);
+                    case 'king': return this.getKingMoves(row, col, piece.color);
+                    default: return [];
+                }
+            }
+
+            getRawPawnAttacks(row, col, color) {
+                const moves = [];
+                const direction = color === 'white' ? -1 : 1;
+                for (const dc of [-1, 1]) {
+                    const r = row + direction, c = col + dc;
+                    if (this.isWithinBoard(r, c)) {
+                        moves.push({fromRow: row, fromCol: col, toRow: r, toCol: c});
+                    }
+                }
+                return moves;
+            }
+
+            isKingInCheck(color) {
+                const kingPos = this.findKing(color);
+                if (!kingPos) return true;
+                const opponentColor = color === 'white' ? 'black' : 'white';
+                return this.isSquareAttacked(kingPos.row, kingPos.col, opponentColor);
+            }
+
+            findKing(color) {
+                for (let r = 0; r < 8; r++) {
+                    for (let c = 0; c < 8; c++) {
+                        const piece = this.getPiece(r, c);
+                        if (piece && piece.type === 'king' && piece.color === color) {
+                            return {row: r, col: c};
+                        }
+                    }
+                }
+                return null;
+            }
+
+            makeMoveOnBoard(fromRow, fromCol, toRow, toCol) {
+                const piece = this.board[fromRow][fromCol];
+                const capturedPiece = this.board[toRow][toCol];
+                this.board[toRow][toCol] = piece;
+                this.board[fromRow][fromCol] = null;
+                return capturedPiece;
+            }
+
+            undoMoveOnBoard(fromRow, fromCol, toRow, toCol, capturedPiece) {
+                this.board[fromRow][fromCol] = this.board[toRow][toCol];
+                this.board[toRow][toCol] = capturedPiece;
+            }
+
+            makeMove(move) {
+                if (this.gameOver) return false;
+
+                const piece = this.board[move.fromRow][move.fromCol];
+                const capturedPiece = move.capturedPiece || this.board[move.toRow][move.toCol];
+
+                this.board[move.toRow][move.toCol] = piece;
+                this.board[move.fromRow][move.fromCol] = null;
+
+                if (move.promotion) {
+                    this.board[move.toRow][move.toCol] = {type: move.promotion, color: piece.color};
+                }
+
+                if (move.castle === 'kingside') {
+                    const backRow = move.toRow;
+                    this.board[backRow][5] = this.board[backRow][7];
+                    this.board[backRow][7] = null;
+                } else if (move.castle === 'queenside') {
+                    const backRow = move.toRow;
+                    this.board[backRow][3] = this.board[backRow][0];
+                    this.board[backRow][0] = null;
+                }
+
+                if (move.enPassant) {
+                    const capturedRow = move.fromRow;
+                    const capturedCol = move.toCol;
+                    this.board[capturedRow][capturedCol] = null;
+                }
+
+                this.moveHistory.push({
+                    ...move,
+                    piece: {type: piece.type, color: piece.color},
+                    capturedPiece: capturedPiece
+                });
+
+                if (capturedPiece) {
+                    this.capturedPieces[capturedPiece.color].push(capturedPiece);
+                    if (this.currentPlayer === 'white') {
+                        this.whiteScore += this.getPieceValue(capturedPiece);
+                    } else {
+                        this.blackScore += this.getPieceValue(capturedPiece);
+                    }
+                }
+
+                this.lastMove = move;
+                this.moveCount++;
+                this.currentPlayer = this.currentPlayer === 'white' ? 'black' : 'white';
+                this.checkGameState();
+
+                return true;
+            }
+
+            getPieceValue(piece) {
+                const values = {pawn: 1, knight: 3, bishop: 3, rook: 5, queen: 9, king: 0};
+                return values[piece.type];
+            }
+
+            checkGameState() {
+                const hasMoves = this.hasAnyLegalMoves(this.currentPlayer);
+                const inCheck = this.isKingInCheck(this.currentPlayer);
+
+                if (!hasMoves) {
+                    this.gameOver = true;
+                    if (inCheck) {
+                        this.winner = this.currentPlayer === 'white' ? 'black' : 'white';
+                    } else {
+                        this.winner = 'draw';
+                    }
+                }
+            }
+
+            hasAnyLegalMoves(color) {
+                for (let r = 0; r < 8; r++) {
+                    for (let c = 0; c < 8; c++) {
+                        const piece = this.getPiece(r, c);
+                        if (piece && piece.color === color) {
+                            const originalPlayer = this.currentPlayer;
+                            this.currentPlayer = color;
+                            const moves = this.getPossibleMoves(r, c);
+                            this.currentPlayer = originalPlayer;
+                            if (moves.length > 0) return true;
+                        }
+                    }
+                }
+                return false;
+            }
+
+            undoLastMove() {
+                if (this.moveHistory.length === 0 || this.gameOver) return false;
+
+                const lastMove = this.moveHistory.pop();
+                const piece = this.board[lastMove.toRow][lastMove.toCol];
+
+                this.board[lastMove.fromRow][lastMove.fromCol] = {
+                    type: lastMove.piece.type,
+                    color: lastMove.piece.color
+                };
+                this.board[lastMove.toRow][lastMove.toCol] = lastMove.capturedPiece || null;
+
+                if (lastMove.promotion) {
+                    this.board[lastMove.fromRow][lastMove.fromCol] = {
+                        type: 'pawn',
+                        color: lastMove.piece.color
+                    };
+                }
+
+                if (lastMove.castle === 'kingside') {
+                    const backRow = lastMove.toRow;
+                    this.board[backRow][7] = this.board[backRow][5];
+                    this.board[backRow][5] = null;
+                } else if (lastMove.castle === 'queenside') {
+                    const backRow = lastMove.toRow;
+                    this.board[backRow][0] = this.board[backRow][3];
+                    this.board[backRow][3] = null;
+                }
+
+                if (lastMove.enPassant) {
+                    const capturedRow = lastMove.fromRow;
+                    const capturedCol = lastMove.toCol;
+                    this.board[capturedRow][capturedCol] = {
+                        type: 'pawn',
+                        color: lastMove.piece.color === 'white' ? 'black' : 'white'
+                    };
+                }
+
+                if (lastMove.capturedPiece) {
+                    const color = lastMove.capturedPiece.color;
+                    const index = this.capturedPieces[color].findIndex(p => 
+                        p.type === lastMove.capturedPiece.type
+                    );
+                    if (index > -1) this.capturedPieces[color].splice(index, 1);
+                    
+                    if (lastMove.piece.color === 'white') {
+                        this.whiteScore -= this.getPieceValue(lastMove.capturedPiece);
+                    } else {
+                        this.blackScore -= this.getPieceValue(lastMove.capturedPiece);
+                    }
+                }
+
+                this.lastMove = this.moveHistory.length > 0 ? this.moveHistory[this.moveHistory.length - 1] : null;
+                this.currentPlayer = this.currentPlayer === 'white' ? 'black' : 'white';
+                this.gameOver = false;
+                this.winner = null;
+
+                return true;
+            }
+        }
+
+        // ============ نظام الإعلانات والدفع ============
+        const adConfig = {
+            // معرف AdSense الخاص بك
+            publisherId: 'ca-pub-4525759274049566',
+            
+            // روابط الدفع
+            paymentUrl: 'https://www.paypal.com/paypalme/yourusername/2.99',
+            // أو استخدم رابط Stripe:
+            // paymentUrl: 'https://buy.stripe.com/your_link_here',
+            
+            showAds: true,
+            interstitialCounter: 0,
+            showInterstitialAfterMoves: 5
+        };
+
+        // تحميل إعلانات AdSense
+        function loadAds() {
+            if (!engine.isPremium && adConfig.showAds) {
+                try {
+                    (adsbygoogle = window.adsbygoogle || []).push({});
+                    console.log('AdSense ads loaded for publisher: ' + adConfig.publisherId);
+                } catch (e) {
+                    console.log('AdSense loading...');
+                }
+            }
+        }
+
+        // إعلان بيني بعد عدد معين من النقلات
+        function showInterstitialAd() {
+            if (!engine.isPremium && adConfig.showAds) {
+                adConfig.interstitialCounter++;
+                if (adConfig.interstitialCounter >= adConfig.showInterstitialAfterMoves) {
+                    adConfig.interstitialCounter = 0;
+                    console.log('إظهار إعلان بيني');
+                }
+            }
+        }
+
+        // ============ نظام الشراء ============
+        function showPremiumOffer() {
+            document.getElementById('premiumModal').style.display = 'flex';
+        }
+
+        function closePremiumModal() {
+            document.getElementById('premiumModal').style.display = 'none';
+        }
+
+        function processPurchase() {
+            // فتح رابط الدفع
+            window.open(adConfig.paymentUrl, '_blank');
+            
+            setTimeout(() => {
+                if (confirm('هل تم الدفع بنجاح؟ اضغط موافق للتفعيل')) {
+                    activatePremium();
+                }
+            }, 3000);
+        }
+
+        function activatePremium() {
+            engine.isPremium = true;
+            localStorage.setItem('gbking_premium', 'true');
+            adConfig.showAds = false;
+            
+            // إخفاء الإعلانات
+            const adContainers = document.querySelectorAll('.ad-container-top, .ad-container-bottom');
+            adContainers.forEach(container => container.style.display = 'none');
+            
+            // إخفاء زر الشراء
+            const premiumBtn = document.querySelector('.btn-premium');
+            if (premiumBtn) premiumBtn.style.display = 'none';
+            
+            closePremiumModal();
+            alert('✅ تم تفعيل النسخة المميزة! شكراً لدعمك.');
+        }
+
+        // ============ واجهة المستخدم ============
+        const engine = new ChessEngine();
+
+        function renderBoard() {
+            const boardEl = document.getElementById('board');
+            boardEl.innerHTML = '';
+
+            for (let displayRow = 0; displayRow < 8; displayRow++) {
+                for (let displayCol = 0; displayCol < 8; displayCol++) {
+                    const actualRow = engine.flipped ? 7 - displayRow : displayRow;
+                    const actualCol = engine.flipped ? 7 - displayCol : displayCol;
+
+                    const square = document.createElement('div');
+                    const isLight = (actualRow + actualCol) % 2 === 0;
+                    square.className = `square ${isLight ? 'light' : 'dark'}`;
+                    square.dataset.row = actualRow;
+                    square.dataset.col = actualCol;
+
+                    if (engine.selectedSquare && 
+                        engine.selectedSquare.row === actualRow && 
+                        engine.selectedSquare.col === actualCol) {
+                        square.classList.add('selected');
+                    }
+
+                    for (const move of engine.possibleMoves) {
+                        if (move.toRow === actualRow && move.toCol === actualCol) {
+                            if (move.capturedPiece || move.enPassant) {
+                                square.classList.add('possible-capture');
+                            } else {
+                                square.classList.add('possible-move');
+                            }
+                        }
+                    }
+
+                    if (engine.lastMove) {
+                        if ((engine.lastMove.fromRow === actualRow && engine.lastMove.fromCol === actualCol) ||
+                            (engine.lastMove.toRow === actualRow && engine.lastMove.toCol === actualCol)) {
+                            square.classList.add('last-move');
+                        }
+                    }
+
+                    const piece = engine.getPiece(actualRow, actualCol);
+                    if (piece) {
+                        const pieceSpan = document.createElement('span');
+                        pieceSpan.className = 'piece';
+                        pieceSpan.textContent = engine.getPieceSymbol(piece);
+                        square.appendChild(pieceSpan);
+                    }
+
+                    square.addEventListener('click', () => handleSquareClick(actualRow, actualCol));
+                    boardEl.appendChild(square);
+                }
+            }
+
+            updateStatus();
+            updateScores();
+            showInterstitialAd();
+        }
+
+        function handleSquareClick(row, col) {
+            if (engine.gameOver) return;
+
+            const clickedPiece = engine.getPiece(row, col);
+
+            if (engine.selectedSquare) {
+                const targetMove = engine.possibleMoves.find(m => m.toRow === row && m.toCol === col);
+                
+                if (targetMove) {
+                    if (targetMove.promotion) {
+                        // اختيار وزير تلقائياً للترقية
+                        targetMove.promotion = 'queen';
+                    }
+                    
+                    engine.makeMove(targetMove);
+                    engine.selectedSquare = null;
+                    engine.possibleMoves = [];
+                    renderBoard();
+                    return;
+                }
+
+                engine.selectedSquare = null;
+                engine.possibleMoves = [];
+            }
+
+            if (clickedPiece && clickedPiece.color === engine.currentPlayer) {
+                engine.selectedSquare = {row, col};
+                engine.possibleMoves = engine.getPossibleMoves(row, col);
+            }
+
+            renderBoard();
+        }
+
+        function updateStatus() {
+            const statusEl = document.getElementById('status');
+            if (engine.gameOver) {
+                if (engine.winner === 'draw') {
+                    statusEl.textContent = '🤝 تعادل!';
+                } else {
+                    const winnerName = engine.winner === 'white' ? 'الأبيض' : 'الأسود';
+                    statusEl.textContent = `🏆 ${winnerName} يفوز!`;
+                }
+            } else {
+                const playerName = engine.currentPlayer === 'white' ? 'الأبيض' : 'الأسود';
+                const checkStatus = engine.isKingInCheck(engine.currentPlayer) ? ' ⚠️ كش!' : '';
+                statusEl.textContent = `دور ${playerName}${checkStatus}`;
+            }
+        }
+
+        function updateScores() {
+            document.getElementById('whiteScore').textContent = engine.whiteScore;
+            document.getElementById('blackScore').textContent = engine.blackScore;
+            document.getElementById('moveCount').textContent = engine.moveHistory.length;
+        }
+
+        function newGame() {
+            engine.reset();
+            renderBoard();
+            loadAds();
+        }
+
+        function undoMove() {
+            if (engine.undoLastMove()) {
+                engine.selectedSquare = null;
+                engine.possibleMoves = [];
+                renderBoard();
+            }
+        }
+
+        function flipBoard() {
+            engine.flipped = !engine.flipped;
+            renderBoard();
+        }
+
+        // التحقق من الحالة المميزة عند التحميل
+        function checkPremiumStatus() {
+            if (engine.isPremium) {
+                const premiumBtn = document.querySelector('.btn-premium');
+                if (premiumBtn) premiumBtn.style.display = 'none';
+                
+                const adContainers = document.querySelectorAll('.ad-container-top, .ad-container-bottom');
+                adContainers.forEach(container => container.style.display = 'none');
+            }
+        }
+
+        // لوحة المفاتيح
+        document.addEventListener('keydown', (e) => {
+            if (e.ctrlKey && e.key === 'z') {
+                e.preventDefault();
+                undoMove();
+            }
+        });
+
+        // بدء اللعبة
+        checkPremiumStatus();
+        renderBoard();
+        loadAds();
+    </script>
+</body>
+</html>
